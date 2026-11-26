@@ -6,7 +6,7 @@ namespace Yangtao.Hosting.FrontendApi.Attributes
     [AttributeUsage(AttributeTargets.Class, AllowMultiple = false)]
     public class DeleteActionAttribute : HttpActionAttributeBase, IAction
     {
-        public DeleteActionAttribute(Type? requestData, string? actionApi) : base(actionApi, Enums.HttpMethodType.Delete)
+        public DeleteActionAttribute(Type? requestData, string? actionApi, HttpMethodType httpMethodType = HttpMethodType.Delete) : base(actionApi, httpMethodType)
         {
             RequestData = requestData;
         }

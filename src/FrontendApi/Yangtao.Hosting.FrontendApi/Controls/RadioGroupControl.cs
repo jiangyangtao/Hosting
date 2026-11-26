@@ -26,7 +26,7 @@ namespace Yangtao.Hosting.FrontendApi.Controls
                 ServiceName = StaticDocument.DocumentHandler.GetServiceName(radioGroupAttribute.ServiceName);
             }
 
-            if(radioGroupAttribute.SourceType == SelectSourceType.Enum)
+            if (radioGroupAttribute.SourceType == SelectSourceType.Enum)
             {
                 if (fieldType != FieldType.Enum && fieldType != FieldType.Boolean) throw new InvalidOperationException($"{property.Name} the SourceType is Enum, only supports Enum or Boolean.");
                 if (fieldType == FieldType.Boolean)
@@ -34,12 +34,12 @@ namespace Yangtao.Hosting.FrontendApi.Controls
                     EnumOptions = new TextValueOption[] { new("true", radioGroupAttribute.TrueText), new("false", radioGroupAttribute.FalseText) };
                 }
 
-                if (radioGroupAttribute.SourceType == SelectSourceType.Enum)
+                if (radioGroupAttribute.SourceType == SelectSourceType.Enum && fieldType == FieldType.Enum)
                 {
                     var type = radioGroupAttribute.Source ?? property.PropertyType;
                     EnumOptions = type.GetValueOptions();
                 }
-            }           
+            }
         }
 
         [JsonConverter(typeof(StringEnumConverter))]

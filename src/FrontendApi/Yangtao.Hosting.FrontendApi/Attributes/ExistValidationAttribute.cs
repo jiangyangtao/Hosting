@@ -6,7 +6,7 @@ namespace Yangtao.Hosting.FrontendApi.Attributes
     [AttributeUsage(AttributeTargets.Property)]
     public class ExistValidationAttribute : HttpActionAttributeBase, IAction
     {
-        public ExistValidationAttribute(Type requestData, string? actionApi, HttpMethodType httpActionType) : base(actionApi, httpActionType)
+        public ExistValidationAttribute(Type requestData, string? actionApi, HttpMethodType httpActionType = HttpMethodType.Get) : base(actionApi, httpActionType)
         {
             RequestData = requestData;
         }
@@ -17,5 +17,7 @@ namespace Yangtao.Hosting.FrontendApi.Attributes
         }
 
         public Type? RequestData { set; get; }
+
+        public override HttpMethodType HttpMethodType { set; get; } = HttpMethodType.Get;
     }
 }

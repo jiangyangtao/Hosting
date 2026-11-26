@@ -31,12 +31,13 @@ namespace Yangtao.Hosting.FrontendApi.Controls
             Bordered = selectAttribute.Bordered;
             ShowSearch = selectAttribute.ShowSearch;
             AllowClear = selectAttribute.AllowClear;
+            SelectMode = selectAttribute.SelectMode;
+            MultipleMerge = selectAttribute.MultipleMerge;
 
             if (selectAttribute.SourceType == SelectSourceType.API)
             {
                 if (selectAttribute.ActionApi.IsNullOrEmpty()) throw new InvalidOperationException($"{property.Name} the SourceType is API, must config http action.");
-
-                SelectMode = selectAttribute.SelectMode;
+                               
                 ActionApi = selectAttribute.ActionApi;
                 ApiVersion = selectAttribute.ApiVersion;
                 HttpMethodType = selectAttribute.HttpMethodType;
@@ -88,5 +89,10 @@ namespace Yangtao.Hosting.FrontendApi.Controls
 
         [JsonConverter(typeof(StringEnumConverter))]
         public override ControlType ControlType => ControlType.Select;
+
+        /// <summary>
+        /// 多选合并
+        /// </summary>
+        public bool MultipleMerge { set; get; } = false;
     }
 }

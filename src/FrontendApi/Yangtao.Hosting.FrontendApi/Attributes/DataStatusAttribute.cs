@@ -9,8 +9,8 @@ namespace Yangtao.Hosting.FrontendApi.Attributes
         public DataStatusAttribute(
             Type requestData,
             Type controllerApi,
-            string? enableAction,
-            string? disableAction,
+            string enableAction,
+            string disableAction,
             ApiVersion enableActionVersion = ApiVersion.v1,
             ApiVersion disableActionVersion = ApiVersion.v1,
             string serviceName = "")
@@ -32,8 +32,8 @@ namespace Yangtao.Hosting.FrontendApi.Attributes
 
         internal IHttpAction DisableHttpAction { get; }
 
-        public string TrueText { set; get; }
+        public string TrueText { set; get; } = "启用";
 
-        public string FalseText { set; get; }
+        public string FalseText { set; get; } = "禁用";
     }
 }

@@ -98,7 +98,7 @@ namespace Yangtao.Hosting.FrontendApi.Components
         public override IndependentType IndependentType => IndependentType.Import;
 
         [JsonConverter(typeof(StringEnumConverter))]
-        public override HttpMethodType HttpMethodType { protected set; get; } = HttpMethodType.Post;
+        public override HttpMethodType HttpMethodType { protected set; get; } = HttpMethodType.Get;
 
         public ImportTemplateAction? TemplateAction { get; }
 

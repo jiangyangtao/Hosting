@@ -11,7 +11,7 @@ namespace Yangtao.Hosting.FrontendApi.Attributes
     {
         public Type? RequestData { get; }
 
-        public ImportActionAttribute(string? actionApi, Type? requestData) : base(actionApi, Enums.HttpMethodType.Post)
+        public ImportActionAttribute(string? actionApi, Type? requestData, HttpMethodType httpMethodType = HttpMethodType.Post) : base(actionApi, httpMethodType)
         {
             RequestData = requestData;
         }

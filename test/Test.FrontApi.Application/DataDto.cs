@@ -9,7 +9,7 @@ namespace Test.FrontApi.Application
     {
         public string? Id { set; get; }
 
-        [Select(BooleanTrueText = "成功", BooleanFalseText = "失败")]
+        [Select(TrueText = "成功", FalseText = "失败")]
         public bool? IsSuccess { set; get; }
     }
 }

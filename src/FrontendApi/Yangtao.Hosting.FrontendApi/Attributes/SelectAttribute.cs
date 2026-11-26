@@ -2,37 +2,31 @@
 
 namespace Yangtao.Hosting.FrontendApi.Attributes
 {
-    [AttributeUsage(AttributeTargets.Property)]
+    [AttributeUsage(AttributeTargets.Property, AllowMultiple = false)]
     public class SelectAttribute : HttpActionAttributeBase
     {
-        public SelectAttribute()
-        {
-            SourceType = SelectSourceType.Enum;
-        }
+        public SelectAttribute() { }
 
-        public SelectAttribute(string serviceName, string apiSource, HttpMethodType actionType = HttpMethodType.Get, SelectMode mode = SelectMode.Tags) : base(apiSource, actionType)
+        public SelectAttribute(string serviceName, string apiSource, HttpMethodType actionType = HttpMethodType.Get) : base(apiSource, actionType)
         {
             SourceType = SelectSourceType.API;
-            SelectMode = mode;
             ServiceName = serviceName;
         }
 
-        public SelectAttribute(Type controllerType, string methodName, SelectMode mode = SelectMode.Tags) : base(controllerType, methodName)
+        public SelectAttribute(Type controllerType, string methodName) : base(controllerType, methodName)
         {
             SourceType = SelectSourceType.API;
-            SelectMode = mode;
         }
 
-        public SelectAttribute(Type enumSource, SelectMode mode = SelectMode.Tags)
+        public SelectAttribute(Type enumSource)
         {
             Source = enumSource;
             SourceType = SelectSourceType.Enum;
-            SelectMode = mode;
         }
 
-        public SelectMode SelectMode { get; } = SelectMode.Tags;
+        public SelectMode SelectMode { set; get; } = SelectMode.Tags;
 
-        public SelectSourceType SourceType { get; }
+        public SelectSourceType SourceType { set; get; } = SelectSourceType.Enum;
 
         public override HttpMethodType HttpMethodType { set; get; } = HttpMethodType.Get;
 
@@ -44,8 +38,13 @@ namespace Yangtao.Hosting.FrontendApi.Attributes
 
         public Type? Source { get; }
 
-        public string TrueText { set; get; }
+        public string TrueText { set; get; } = "是";
 
-        public string FalseText { set; get; }
+        public string FalseText { set; get; } = "否";
+
+        /// <summary>
+        /// 多选合并
+        /// </summary>
+        public bool MultipleMerge { set; get; } = false;
     }
 }

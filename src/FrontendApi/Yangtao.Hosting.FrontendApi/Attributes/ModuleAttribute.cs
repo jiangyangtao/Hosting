@@ -15,7 +15,7 @@ namespace Yangtao.Hosting.FrontendApi.Attributes
             ModuleType = module;
         }
 
-        public Type ModuleType { set; get; }
+        public Type? ModuleType { set; get; }
 
         public string? Module { set; get; }
 

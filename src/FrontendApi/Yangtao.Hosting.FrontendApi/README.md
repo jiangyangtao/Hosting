@@ -25,12 +25,14 @@ Module 模块
 
 - 通过 Module 和 ComponentName 两级唯一性来定位组件
 - 组件禁止重复注册
-- AddFrom 与 EditForm 禁止使用同一个类
+- AddForm 与 EditForm 禁止使用同一个类
 - 组件对应的类通用时，可通过继承实现多态
 - 多态继承时，父类与派生类的类级特性互相不影响
 - TableComponent 内置的 AddForm/EditForm/QueryForm 同时会向 Module 注册为独立组件
 - TableComponent 内置的组件禁止再进行注册
+- 注释不支持 `<see>` / `<para>` 标签
 - 使用的项目必须在工程文件中设置 `<GenerateDocumentationFile>true</GenerateDocumentationFile>`
+- 所有 ServiceName 参数或者属性不配置则默认为当前使用项目的 DefaultServiceName
 
 ### TableComponent 组件
 
@@ -93,9 +95,10 @@ Module 模块
 - 内置为表格时无须配置 QueryFormAttribute
 
 ### DataStatus 数据状态
+
 - 只支持 Enum 和 bool 类型
 - 固定为开关，无法更改
-- 
+- TrueText 默认为"启用"，FalseText 默认为"禁用"
 
 #### Field 字段
 
@@ -121,7 +124,7 @@ Module 模块
 | string                                         | String    |
 
 - 默认为 `string`，未支持的类型则默认为 `string`
-- Set 集合只支持 `Arrry<T>`、`List<T>`、`IList<T>`、`IEnumerable<T>`
+- Set 集合只支持 `Array<T>`、`List<T>`、`IList<T>`、`IEnumerable<T>`
 
 ### Control 控件
 
@@ -136,7 +139,7 @@ Module 模块
 | ControlType | 控件类型 | ||
 
 - 默认为 `string`，未支持的类型则默认为 `string`
-- 集合只支持 `Arrry<T>`、`List<T>`、`IList<T>`、`IEnumerable<T>`
+- 集合只支持 `Array<T>`、`List<T>`、`IList<T>`、`IEnumerable<T>`
 
 #### 文本框 `[Input]`
 
@@ -191,6 +194,7 @@ public decimal Price { get; set; }
 #### ModuleAttribute
 
 - 构造函数的 moduleType 参数会获取 type.Name 赋值到 Module， 获取注释赋值到 ModuleName，未写注释则为空
+- 可以通过 module / moduleName 直接配置
 
 #### HttpActionAttribute
 
@@ -206,9 +210,11 @@ public decimal Price { get; set; }
 - SourceType 为 API 则无限制
 - SourceType 为 Enum 且字段类型也为 Enum 时，会反射获取 Enum 值，再获取注释用于 Text
 - Text 支持 DisplayAttribute 特性
-- 注释不支持 `<see>` / `<para>` 标签
 - SourceType 为 Enum 且字段类型为 bool 时，可设置 TrueText("是"描述) / FalseText("否"描述) ，TrueText 默认为"是"，FalseText 默认为"否"
 - SourceType 为 API 时，必须配置 http action
+- SelectMode 配置单选或多选，为 Tags 时下拉框单选，为 Multiple 时下拉框可多选
+- SelectMode 为 Multiple 时，提交的参数默认为 `Array`，注意接收参数的类型
+- 可通过设置 MultipleMerge，为 true 时会合并多选参数为 string
 
 #### UploadAttribute
 

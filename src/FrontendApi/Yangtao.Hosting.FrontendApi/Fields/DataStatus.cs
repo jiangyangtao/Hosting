@@ -20,8 +20,10 @@ namespace Yangtao.Hosting.FrontendApi.Fields
             var dataStatusAttribute = property.GetCustomAttribute<DataStatusAttribute>() ??
                 throw new InvalidOperationException($"{property.Name} not exist [DataStatusAttribute].");
 
+            TrueText = dataStatusAttribute.TrueText;
+            FalseText = dataStatusAttribute.FalseText;
             RequestData = dataStatusAttribute.RequestData;
-                        
+
             var enableHttpAction = new HttpAction(dataStatusAttribute.EnableHttpAction);
             enableHttpAction.ServiceName = StaticDocument.DocumentHandler.GetServiceName(enableHttpAction.ServiceName);
 
@@ -46,5 +48,9 @@ namespace Yangtao.Hosting.FrontendApi.Fields
 
         [JsonConverter(typeof(StringEnumConverter))]
         public override FieldType FieldType { get; }
+
+        public string TrueText { set; get; } = "启用";
+
+        public string FalseText { set; get; } = "禁用";
     }
 }
