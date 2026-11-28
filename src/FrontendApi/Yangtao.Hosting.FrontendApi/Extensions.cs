@@ -185,16 +185,18 @@ namespace Yangtao.Hosting.FrontendApi
             {
                 if (field.FieldType.IsEnum == false) continue;
 
-                var text = string.Empty;
+                var text = StaticDocument.DocumentHandler.GetFieldSummary(field);
                 var description = string.Empty;
 
-                var display = field.GetCustomAttribute<DisplayAttribute>();
-                if (display != null)
+                if (text.IsNullOrEmpty())
                 {
-                    text = display.Name;
-                    description = display.Description;
+                    var display = field.GetCustomAttribute<DisplayAttribute>();
+                    if (display != null)
+                    {
+                        text = display.Name;
+                        description = display.Description;
+                    }
                 }
-                if (text.IsNullOrEmpty()) text = StaticDocument.DocumentHandler.GetFieldSummary(field);
                 if (text.IsNullOrEmpty()) StaticDocument.Logger.LogError("{fieldFullName}.{fieldName} not DisplayAttribute or summary.", field.FieldType.FullName, field.Name);
 
                 var textValueOption = new TextValueOption(field.Name, text, description);
@@ -256,6 +258,22 @@ namespace Yangtao.Hosting.FrontendApi
         public static void ValidateControllerType(this Type controllerType)
         {
             if (controllerType.IsSubclassOf(StaticKeys.ControllerBaseType) == false) throw new InvalidOperationException($"{controllerType.FullName} only supports inheritance from the Microsoft.AspNetCore.Mvc.ControllerBase.");
+        }
+
+        public static string GetPropertyFullName(this PropertyInfo property)
+        {
+            if (property.DeclaringType != null && string.IsNullOrEmpty(property.DeclaringType.FullName) == false) return property.DeclaringType.FullName;
+            if (property.ReflectedType != null && string.IsNullOrEmpty(property.ReflectedType.FullName) == false) return property.ReflectedType.FullName;
+
+            return property.Name;
+        }
+
+        public static string GetPropertyFullNamePath(this PropertyInfo property)
+        {
+            var fullName = property.GetPropertyFullName();
+            if (fullName.NotNullAndEmpty()) return $"{fullName}.{property.Name}";
+
+            return property.Name;
         }
     }
 }

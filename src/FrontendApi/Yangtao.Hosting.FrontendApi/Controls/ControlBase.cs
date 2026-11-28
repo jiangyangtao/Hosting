@@ -46,9 +46,5 @@ namespace Yangtao.Hosting.FrontendApi.Controls
         [JsonIgnore]
         [System.Text.Json.Serialization.JsonIgnore]
         public override FieldType FieldType { get; }
-
-        [JsonIgnore]
-        [System.Text.Json.Serialization.JsonIgnore]
-        public override bool IsKey { get => base.IsKey; protected set => base.IsKey = value; }
     }
 }

@@ -1,4 +1,6 @@
-﻿using Yangtao.Hosting.FrontendApi.Enums;
+﻿using Yangtao.Hosting.Extensions;
+using System.Reflection;
+using Yangtao.Hosting.FrontendApi.Enums;
 
 namespace Yangtao.Hosting.FrontendApi.Attributes
 {
@@ -46,5 +48,26 @@ namespace Yangtao.Hosting.FrontendApi.Attributes
         /// 多选合并
         /// </summary>
         public bool MultipleMerge { set; get; } = false;
+
+        internal void Validate(PropertyInfo property, FieldType fieldType)
+        {
+            if (SourceType == SelectSourceType.Enum)
+            {
+                if (fieldType != FieldType.Enum && fieldType != FieldType.Boolean)
+                    throw new InvalidOperationException($"{property.GetPropertyFullNamePath()} the SourceType is Enum, only supports Enum or Boolean.");
+
+                if (SelectMode == SelectMode.Multiple)
+                    throw new InvalidOperationException($"{property.GetPropertyFullNamePath()}, Cannot configure enum and multiple select mode.");
+            }
+
+            if (SourceType == SelectSourceType.API)
+            {
+                if (ActionApi.IsNullOrEmpty()) throw new InvalidOperationException($"{property.GetPropertyFullNamePath()} the SourceType is API, must config http action.");
+
+                if (fieldType == FieldType.Enum && fieldType == FieldType.Boolean)
+                    throw new InvalidOperationException($"{property.GetPropertyFullNamePath()} the SourceType is API, property type not supports Enum or Boolean.");
+            }
+        }
     }
 }
+

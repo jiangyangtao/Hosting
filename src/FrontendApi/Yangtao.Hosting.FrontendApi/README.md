@@ -206,12 +206,10 @@ public decimal Price { get; set; }
 #### SelectAttribute
 
 - 用于 Enum / bool 或远程字典类型字段的下拉控件
-- SourceType 为 Enum 只支持字段类型为 Enum 或者 bool
-- SourceType 为 API 则无限制
-- SourceType 为 Enum 且字段类型也为 Enum 时，会反射获取 Enum 值，再获取注释用于 Text
-- Text 支持 DisplayAttribute 特性
+- SourceType 为 Enum 只支持字段类型为 Enum 或者 bool，SelectMode 不支持 Multiple
+- SourceType 为 Enum 且字段类型也为 Enum 时，会反射获取 Enum 值，再获取注释用于 Text，Text 支持 DisplayAttribute 特性
 - SourceType 为 Enum 且字段类型为 bool 时，可设置 TrueText("是"描述) / FalseText("否"描述) ，TrueText 默认为"是"，FalseText 默认为"否"
-- SourceType 为 API 时，必须配置 http action
+- SourceType 为 API 时，必须配置 http action，SelectMode 支持 Multiple
 - SelectMode 配置单选或多选，为 Tags 时下拉框单选，为 Multiple 时下拉框可多选
 - SelectMode 为 Multiple 时，提交的参数默认为 `Array`，注意接收参数的类型
 - 可通过设置 MultipleMerge，为 true 时会合并多选参数为 string

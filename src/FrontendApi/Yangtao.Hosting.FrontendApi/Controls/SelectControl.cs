@@ -1,7 +1,6 @@
 ﻿using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using System.Reflection;
-using Yangtao.Hosting.Extensions;
 using Yangtao.Hosting.FrontendApi.Abstractions;
 using Yangtao.Hosting.FrontendApi.Attributes;
 using Yangtao.Hosting.FrontendApi.Enums;
@@ -34,10 +33,9 @@ namespace Yangtao.Hosting.FrontendApi.Controls
             SelectMode = selectAttribute.SelectMode;
             MultipleMerge = selectAttribute.MultipleMerge;
 
+            selectAttribute.Validate(property, fieldType);
             if (selectAttribute.SourceType == SelectSourceType.API)
             {
-                if (selectAttribute.ActionApi.IsNullOrEmpty()) throw new InvalidOperationException($"{property.Name} the SourceType is API, must config http action.");
-                               
                 ActionApi = selectAttribute.ActionApi;
                 ApiVersion = selectAttribute.ApiVersion;
                 HttpMethodType = selectAttribute.HttpMethodType;
@@ -46,7 +44,6 @@ namespace Yangtao.Hosting.FrontendApi.Controls
 
             if (selectAttribute.SourceType == SelectSourceType.Enum)
             {
-                if (fieldType != FieldType.Enum && fieldType != FieldType.Boolean) throw new InvalidOperationException($"{property.Name} the SourceType is Enum, only supports Enum or Boolean.");
                 if (fieldType == FieldType.Boolean)
                 {
                     selectAttribute.TrueText ??= "是";
