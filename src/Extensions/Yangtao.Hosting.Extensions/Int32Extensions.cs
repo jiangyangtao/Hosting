@@ -10,6 +10,30 @@ namespace Yangtao.Hosting.Extensions
             return value.Value;
         }
 
+        #region 返回 length 对应的 Size
+
+        /// <summary>
+        /// 返回 ContentLength 对应的Size
+        /// </summary>
+        /// <param name="length"> ContentLength 长度</param>
+        /// <returns>
+        /// B/KB/MB/GB/TB/PB
+        /// </returns>
+        public static string FileSize(this int length)
+        {
+            var size = Convert.ToDouble(length);
+            var units = new string[] { "B", "KB", "MB", "GB", "TB", "PB" };
+            var mod = 1024.0;
+            var i = 0;
+            while (size >= mod)
+            {
+                size /= mod;
+                i++;
+            }
+            return $"{Math.Round(size)} {units[i]}";
+        }
+
+        #endregion
 
         #region 除法扩展
 

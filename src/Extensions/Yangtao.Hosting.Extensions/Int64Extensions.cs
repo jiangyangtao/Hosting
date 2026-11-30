@@ -62,7 +62,7 @@ namespace Yangtao.Hosting.Extensions
                 size /= mod;
                 i++;
             }
-            return $"{Math.Round(size)}{units[i]}";
+            return $"{Math.Round(size)} {units[i]}";
         }
 
         #endregion
