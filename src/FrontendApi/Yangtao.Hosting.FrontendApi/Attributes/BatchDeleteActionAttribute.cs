@@ -1,5 +1,4 @@
-﻿using Yangtao.Hosting.FrontendApi.Abstractions;
-using Yangtao.Hosting.FrontendApi.Enums;
+﻿using Yangtao.Hosting.FrontendApi.Enums;
 
 namespace Yangtao.Hosting.FrontendApi.Attributes
 {
@@ -7,19 +6,18 @@ namespace Yangtao.Hosting.FrontendApi.Attributes
     /// 批量删除
     /// </summary>
     [AttributeUsage(AttributeTargets.Class, AllowMultiple = false)]
-    public class BatchDeleteActionAttribute : HttpActionAttributeBase, IAction
+    public class BatchDeleteActionAttribute : RequestActionAttributeBase    
     {
         public BatchDeleteActionAttribute(Type? requestData, string? actionApi, HttpMethodType httpMethodType = HttpMethodType.Delete) : base(actionApi, httpMethodType)
         {
-            RequestData = requestData;
+            RequestDataType = requestData;
         }
 
         public BatchDeleteActionAttribute(Type? requestData, Type controllerType, string methodName) : base(controllerType, methodName)
         {
-            RequestData = requestData;
+            RequestDataType = requestData;
         }
 
-        public Type? RequestData { get; }
 
         public override HttpMethodType HttpMethodType { set; get; } = HttpMethodType.Delete;
     }

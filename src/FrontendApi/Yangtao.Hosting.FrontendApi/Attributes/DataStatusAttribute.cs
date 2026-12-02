@@ -1,36 +1,45 @@
-﻿using Yangtao.Hosting.FrontendApi.Abstractions;
+using System.Reflection;
 using Yangtao.Hosting.FrontendApi.Enums;
 
 namespace Yangtao.Hosting.FrontendApi.Attributes
 {
-    [AttributeUsage(AttributeTargets.Property)]
+    [AttributeUsage(AttributeTargets.Property, AllowMultiple = false)]
     public class DataStatusAttribute : Attribute
     {
         public DataStatusAttribute(
-            Type requestData,
-            Type controllerApi,
+            Type requestDataType,
+            Type controllerType,
             string enableAction,
             string disableAction,
-            ApiVersion enableActionVersion = ApiVersion.v1,
-            ApiVersion disableActionVersion = ApiVersion.v1,
+            ApiVersion enableApiVersion = ApiVersion.v1,
+            ApiVersion disableApiVersion = ApiVersion.v1,
             string serviceName = "")
         {
-            RequestData = requestData;
+            controllerType.ValidateControllerType();
 
-            controllerApi.ValidateControllerType();
+            ControllerType = controllerType;
+            RequestDataType = requestDataType;
+            EnableApiVersion = enableApiVersion;
+            DisableApiVersion = disableApiVersion;
+            ServiceName = serviceName;
 
-            var enableMethod = controllerApi.GetMethod(enableAction) ?? throw new ArgumentException($"{enableAction} not exist {controllerApi.FullName}");
-            EnableHttpAction = enableMethod.GetHttpAction(enableActionVersion, serviceName);
-
-            var disableMethod = controllerApi.GetMethod(disableAction) ?? throw new ArgumentException($"{disableAction} not exist {controllerApi.FullName}");
-            DisableHttpAction = disableMethod.GetHttpAction(disableActionVersion, serviceName);
+            EnableAction = controllerType.GetMethod(enableAction) ?? throw new ArgumentException($"{enableAction} not exist {controllerType.FullName}");
+            DisableAction = controllerType.GetMethod(disableAction) ?? throw new ArgumentException($"{disableAction} not exist {controllerType.FullName}");
         }
 
-        public Type? RequestData { get; }
+        internal Type RequestDataType { get; }
 
-        internal IHttpAction EnableHttpAction { get; }
+        internal Type ControllerType { get; }
 
-        internal IHttpAction DisableHttpAction { get; }
+        internal MethodInfo EnableAction { get; }
+
+        internal MethodInfo DisableAction { get; }
+
+        internal ApiVersion EnableApiVersion { get; }
+
+        internal ApiVersion DisableApiVersion { get; }
+
+        internal string ServiceName { get; }
 
         public string TrueText { set; get; } = "启用";
 

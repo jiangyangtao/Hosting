@@ -1,5 +1,4 @@
-﻿using Yangtao.Hosting.FrontendApi.Abstractions;
-using Yangtao.Hosting.FrontendApi.Enums;
+﻿using Yangtao.Hosting.FrontendApi.Enums;
 
 namespace Yangtao.Hosting.FrontendApi.Attributes
 {
@@ -7,18 +6,16 @@ namespace Yangtao.Hosting.FrontendApi.Attributes
     /// 导入模板操作
     /// </summary>
     [AttributeUsage(AttributeTargets.Class, AllowMultiple = false)]
-    public class ImportTemplateActionAttribute : HttpActionAttributeBase, IAction
+    public class ImportTemplateActionAttribute : RequestActionAttributeBase
     {
-        public Type? RequestData { get; }
-
         public ImportTemplateActionAttribute(string? actionApi, Type? requestData, HttpMethodType httpActionType = HttpMethodType.Get) : base(actionApi, httpActionType)
         {
-            RequestData = requestData;
+            RequestDataType = requestData;
         }
 
         public ImportTemplateActionAttribute(Type controllerType, string methodName, Type? requestData = null) : base(controllerType, methodName)
         {
-            RequestData = requestData;
+            RequestDataType = requestData;
         }
 
         public override HttpMethodType HttpMethodType { set; get; } = HttpMethodType.Get;

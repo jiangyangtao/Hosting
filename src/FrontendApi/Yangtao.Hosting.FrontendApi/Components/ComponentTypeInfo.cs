@@ -8,8 +8,8 @@
             ComponentAttribute = componentAttribute;
         }
 
-        public Type ComponentType { set; get; }
+        public Type ComponentType { protected set; get; }
 
-        public TAttribute ComponentAttribute { set; get; }
+        public TAttribute ComponentAttribute { protected set; get; }
     }
 }

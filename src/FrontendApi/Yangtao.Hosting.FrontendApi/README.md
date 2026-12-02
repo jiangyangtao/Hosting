@@ -33,6 +33,9 @@ Module 模块
 - 注释不支持 `<see>` / `<para>` 标签
 - 使用的项目必须在工程文件中设置 `<GenerateDocumentationFile>true</GenerateDocumentationFile>`
 - 所有 ServiceName 参数或者属性不配置则默认为当前使用项目的 DefaultServiceName
+- ServiceName 必须配置，且只支持用 . 作为分隔符，其它分隔符如 - / 等不支持
+- 所有 Controller 只允许继承自基类控制器（统一基类），业务类 Controller 之间禁止相互继承
+- 基类控制器的方法禁止标注 HttpMethodAttribute（HttpGet/HttpPost/HttpPut/HttpPatch/HttpDelete 等）
 
 ### TableComponent 组件
 
@@ -99,6 +102,7 @@ Module 模块
 - 只支持 Enum 和 bool 类型
 - 固定为开关，无法更改
 - TrueText 默认为"启用"，FalseText 默认为"禁用"
+- Enable/Disable 两个接口必须使用相同的路径参数名和顺序，否则启动时抛出异常
 
 #### Field 字段
 
@@ -178,7 +182,7 @@ public int Count { get; set; }
 /// <summary>
 /// 价格
 /// </summary>
-[InputDecimal]
+[InputDecimal(Step=0.1)]
 [Range(0, 100)]
 public decimal Price { get; set; }
 ```
@@ -187,7 +191,7 @@ public decimal Price { get; set; }
 - float / double / decimal 默认为 InputDecimal
 - 通过 `RangeAttribute` 设置最小值、最大值
 - 要设置 InputDecimal 控件的属性，使用 `InputDecimalAttribute` 特性
-- Step 属性设置每次改变步数，默认为 0.1
+- Step 属性设置每次改变步数，默认为 0.1，精度不能超过 double 最大支持精度
 
 ### 其它特性
 
@@ -202,6 +206,11 @@ public decimal Price { get; set; }
 - controllerType 会获取 method 的行为特性，自动判断 HttpMethodType
 - ApiVersion 默认为 v1
 - ServiceName 不配置则默认为当前使用项目的 DefaultServiceName
+- 同一个 Controller 内 action 名称必须唯一，禁止同名重载；发现同名 action 会在启动时抛出异常
+- 一个 Controller 只允许使用一个 RouteAttribute，禁止一个 action 使用多个路由
+- 一个 action 只允许使用一个 HttpMethodAttribute，禁止一个 action 使用多个 HttpMethodAttribute
+- 路由参数只支持基础类型约束：int / long / short / byte / bool / datetime / decimal / double / float / guid
+- 不支持 regex、minlength、range、alpha 等其它路由约束，发现后会在启动时抛出异常
 
 #### SelectAttribute
 

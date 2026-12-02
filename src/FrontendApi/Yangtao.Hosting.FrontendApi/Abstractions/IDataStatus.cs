@@ -6,7 +6,7 @@ namespace Yangtao.Hosting.FrontendApi.Abstractions
     /// </summary>
     internal interface IDataStatus
     {
-        public Type? RequestData { get; }
+        public Type? RequestDataType { get; }
 
         public IHttpAction EnableHttpAction { get; }
 

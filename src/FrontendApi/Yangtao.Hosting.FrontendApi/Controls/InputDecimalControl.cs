@@ -11,7 +11,7 @@ namespace Yangtao.Hosting.FrontendApi.Controls
     {
         public InputDecimalControl(PropertyInfo property) : base(property)
         {
-            ChangeStep = 1M;
+            ChangeStep = 0.1;
 
             var rangeAttr = property.GetCustomAttribute<RangeAttribute>();
             if (rangeAttr != null)
@@ -43,7 +43,7 @@ namespace Yangtao.Hosting.FrontendApi.Controls
 
         public bool Bordered { set; get; } = true;
 
-        public decimal ChangeStep { set; get; }
+        public double ChangeStep { set; get; }
 
         public object? Max { set; get; }
 

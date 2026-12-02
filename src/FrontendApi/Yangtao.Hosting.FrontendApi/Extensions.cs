@@ -1,8 +1,9 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
 using System.ComponentModel.DataAnnotations;
 using System.Reflection;
 using Yangtao.Hosting.Extensions;
 using Yangtao.Hosting.FrontendApi.Abstractions;
+using Yangtao.Hosting.FrontendApi.Actions;
 using Yangtao.Hosting.FrontendApi.Attributes;
 using Yangtao.Hosting.FrontendApi.Controls;
 using Yangtao.Hosting.FrontendApi.Enums;
@@ -13,15 +14,27 @@ namespace Yangtao.Hosting.FrontendApi
 {
     internal static class Extensions
     {
-        public static IHttpAction GetHttpAction(this MethodInfo method, ApiVersion version = ApiVersion.v1, string serviceName = "")
+        public static IHttpAction BuildHttpAction(this MethodInfo method, ApiVersion version = ApiVersion.v1, string serviceName = "")
         {
-            var controller = method.DeclaringType.Name.RemoveController();
+            var controllerType = method.DeclaringType;
+            return controllerType == null
+                ? throw new InvalidOperationException($"{method.Name} has no declaring controller type.")
+                : method.BuildHttpAction(controllerType, version, serviceName);
+        }
 
+        /// <summary>
+        /// 根据实际 Controller 类型推导 ActionApi。
+        /// <para>当 action 方法声明在基类、但由派生 Controller 继承时，必须传入派生类型，
+        /// 才能使用最新派生类的 RouteAttribute。</para>
+        /// </summary>
+        public static IHttpAction BuildHttpAction(this MethodInfo method, Type controllerType, ApiVersion version = ApiVersion.v1, string serviceName = "")
+        {
             (HttpMethodType httpType, bool isDefault) = method.GetHttpType();
-            var api = $"{controller}/{method.Name}";
-            if (isDefault) api = controller;
 
-            return new HttpAction(httpType, api, version, serviceName);
+            // 默认路由特性保留原有语义；非默认路由根据 Controller 的 RouteAttribute
+            // 与 HttpMethodAttribute.Template 推导 ActionApi，并解析接口版本。
+            var (actionApi, resolvedVersion) = RouteTemplateResolver.Resolve(controllerType, method, isDefault);
+            return new HttpAction(actionApi, httpType, resolvedVersion ?? version, serviceName);
         }
 
         private static (HttpMethodType httpType, bool isDefault) GetHttpType(this MethodInfo method)
@@ -219,7 +232,16 @@ namespace Yangtao.Hosting.FrontendApi
             return propertyType;
         }
 
-        public static string RemoveController(this string controller) => controller.Replace(StaticKeys.ControllerKey, "");
+        public static string RemoveLastControllerName(this string controller)
+        {
+            if (controller.IsNullOrEmpty()) return controller;
+            if (controller.Contains(StaticKeys.ControllerKey, StringComparison.OrdinalIgnoreCase) == false) return controller;
+
+            var lastString = controller[^StaticKeys.ControllerKey.Length..];
+            if (lastString.Equals(StaticKeys.ControllerKey, StringComparison.OrdinalIgnoreCase) == false) return controller;
+
+            return controller[..^StaticKeys.ControllerKey.Length];
+        }
 
         public static IEnumerable<FieldBase> BuildFields(this Type dataType)
         {

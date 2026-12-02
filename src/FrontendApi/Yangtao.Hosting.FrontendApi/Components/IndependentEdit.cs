@@ -1,7 +1,7 @@
 ﻿using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using System.Reflection;
-using Yangtao.Hosting.FrontendApi.Abstractions;
+using Yangtao.Hosting.FrontendApi.Actions;
 using Yangtao.Hosting.FrontendApi.Attributes;
 using Yangtao.Hosting.FrontendApi.Controls;
 using Yangtao.Hosting.FrontendApi.Enums;
@@ -11,9 +11,9 @@ namespace Yangtao.Hosting.FrontendApi.Components
     /// <summary>
     /// 独立操作基类
     /// </summary>
-    internal abstract class IndependentActionBase : ActionBase
+    internal abstract class IndependentActionBase : RequestAction
     {
-        protected IndependentActionBase(IAction action) : base(action)
+        protected IndependentActionBase(RequestActionAttributeBase action) : base(action)
         {
 
         }
@@ -86,6 +86,9 @@ namespace Yangtao.Hosting.FrontendApi.Components
         public override HttpMethodType HttpMethodType { protected set; get; } = HttpMethodType.Delete;
     }
 
+    /// <summary>
+    /// 导入操作
+    /// </summary>
     internal class ImportAction : IndependentActionBase
     {
         public ImportAction(ImportActionAttribute actionAttribute, Type componentType) : base(actionAttribute)
@@ -103,23 +106,27 @@ namespace Yangtao.Hosting.FrontendApi.Components
         public ImportTemplateAction? TemplateAction { get; }
 
         [JsonIgnore]
-        public override Type? RequestData { protected set; get; } = null;
+        public override Type? RequestDataType { set; get; } = null;
 
-        public class ImportTemplateAction : ActionBase
+
+        /// <summary>
+        /// 导入模板
+        /// </summary>
+        public class ImportTemplateAction : RequestAction
         {
             internal ImportTemplateAction(ImportTemplateActionAttribute action) : base(action)
             {
 
             }
 
-            [JsonIgnore]
-            public override Type? RequestData { protected set; get; } = null;
-
             [JsonConverter(typeof(StringEnumConverter))]
             public override HttpMethodType HttpMethodType { protected set; get; } = HttpMethodType.Get;
         }
     }
 
+    /// <summary>
+    /// 导出操作
+    /// </summary>
     internal class ExportAction : IndependentActionBase
     {
         public ExportAction(ExportActionAttribute actionAttribute) : base(actionAttribute)
@@ -132,8 +139,5 @@ namespace Yangtao.Hosting.FrontendApi.Components
 
         [JsonConverter(typeof(StringEnumConverter))]
         public override HttpMethodType HttpMethodType { protected set; get; } = HttpMethodType.Get;
-
-        [JsonIgnore]
-        public override Type? RequestData { protected set; get; } = null;
     }
 }

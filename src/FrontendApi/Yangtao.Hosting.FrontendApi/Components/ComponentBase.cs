@@ -36,7 +36,7 @@ namespace Yangtao.Hosting.FrontendApi.Components
 
             if (module.ModuleType != null)
             {
-                Module = module.ModuleType.Name.RemoveController();
+                Module = module.ModuleType.Name.RemoveLastControllerName();
                 ModuleName = StaticDocument.DocumentHandler.GetModuleSummary(module.ModuleType);
             }
         }

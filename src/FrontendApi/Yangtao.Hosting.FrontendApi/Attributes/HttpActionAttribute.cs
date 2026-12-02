@@ -1,32 +1,42 @@
-﻿using Yangtao.Hosting.Extensions;
+using Yangtao.Hosting.Extensions;
 using Yangtao.Hosting.FrontendApi.Abstractions;
 using Yangtao.Hosting.FrontendApi.Enums;
 
 namespace Yangtao.Hosting.FrontendApi.Attributes
 {
+    /// <summary>
+    /// http 操作特性基类
+    /// </summary>
     public abstract class HttpActionAttributeBase : Attribute, IHttpAction
     {
-
         protected HttpActionAttributeBase()
         {
         }
 
-        protected HttpActionAttributeBase(Type controllerType, string methodName)
+        protected HttpActionAttributeBase(Type controllerType, string actionName)
         {
             controllerType.ValidateControllerType();
 
-            var method = controllerType.GetMethod(methodName) ?? throw new ArgumentException($"{methodName} does not exist in the {controllerType.FullName}");
-            var action = method.GetHttpAction();
+            ControllerType = controllerType;
+            ActionName = actionName;
 
-            ActionApi = action.ActionApi;
-            ApiVersion = action.ApiVersion;
-            HttpMethodType = action.HttpMethodType;
+            var actionInfo = controllerType.GetMethod(actionName) ?? throw new ArgumentException($"{actionName} does not exist in the {controllerType.FullName}");
+            var httpAction = actionInfo.BuildHttpAction(controllerType);
+
+            ActionApi = httpAction.ActionApi;
+            ApiVersion = httpAction.ApiVersion;
+            HttpMethodType = httpAction.HttpMethodType;
+
+            PathParameterResolver.ValidateRouteConstraints(
+                ActionApi, $"{controllerType.FullName}.{actionName}");
         }
 
         protected HttpActionAttributeBase(string? actionApi, HttpMethodType httpActionType)
         {
             ActionApi = actionApi;
             HttpMethodType = httpActionType;
+
+            PathParameterResolver.ValidateRouteConstraints(ActionApi, ActionApi);
         }
 
         public string? ActionApi { set; get; }
@@ -36,6 +46,11 @@ namespace Yangtao.Hosting.FrontendApi.Attributes
         public ApiVersion ApiVersion { set; get; } = ApiVersion.v1;
 
         public string? ServiceName { set; get; }
+
+        internal Type? ControllerType { set; get; }
+
+        internal string? ActionName { set; get; }
+
 
         /// <summary>
         /// 是否可用
@@ -51,7 +66,7 @@ namespace Yangtao.Hosting.FrontendApi.Attributes
     [AttributeUsage(AttributeTargets.Class)]
     public class HttpActionAttribute : HttpActionAttributeBase
     {
-        public HttpActionAttribute(Type controllerType, string methodName) : base(controllerType, methodName)
+        public HttpActionAttribute(Type controllerType, string actionName) : base(controllerType, actionName)
         {
 
         }

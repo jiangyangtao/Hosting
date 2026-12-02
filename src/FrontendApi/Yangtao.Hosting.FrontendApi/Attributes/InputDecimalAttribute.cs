@@ -3,7 +3,7 @@
     [AttributeUsage(AttributeTargets.Property)]
     public class InputDecimalAttribute : Attribute
     {
-        public decimal Step { set; get; } = 0.1M;
+        public double Step { set; get; } = 0.1;
 
         public bool Keyboard { set; get; } = true;
 
