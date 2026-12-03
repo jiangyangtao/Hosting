@@ -100,6 +100,14 @@ namespace Yangtao.Hosting.Repository.Core.Repositories
             return count;
         }
 
+        public async Task<long> DeleteIfExistAsync(Expression<Func<TEntity, bool>> predicate, bool isCommit = true, CancellationToken cancellationToken = default)
+        {
+            var data = await Get(predicate).ToArrayAsync(cancellationToken);
+            if (data.IsNullOrEmpty()) return 0;
+
+            return await DeleteRangeAsync(data, isCommit, cancellationToken);
+        }
+
         public async Task<long> DeleteAsync(TEntity entity, bool isCommit = true, CancellationToken cancellationToken = default)
         {
             if (entity == null) return 0;
@@ -114,6 +122,14 @@ namespace Yangtao.Hosting.Repository.Core.Repositories
         {
             var count = await _dbContext.Set<TEntity>().ExecuteDeleteAsync(cancellationToken);
             return count;
+        }
+
+        public async Task<long> DeleteAllAsync(bool isCommit = true, CancellationToken cancellationToken = default)
+        {
+            var data = await _dbContext.Set<TEntity>().ToArrayAsync(cancellationToken);
+            if (data.IsNullOrEmpty()) return 0;
+
+            return await DeleteRangeAsync(data, isCommit, cancellationToken);
         }
 
         public async Task<long> DeleteRangeAsync(ICollection<TEntity> entities, bool isCommit = true, CancellationToken cancellationToken = default)

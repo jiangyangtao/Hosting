@@ -1,6 +1,7 @@
 ﻿using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using Yangtao.Hosting.FrontendApi.Abstractions;
+using Yangtao.Hosting.FrontendApi.Attributes;
 using Yangtao.Hosting.FrontendApi.Enums;
 
 namespace Yangtao.Hosting.FrontendApi.Actions
@@ -12,12 +13,13 @@ namespace Yangtao.Hosting.FrontendApi.Actions
     {
         public HttpAction() { }
 
-        public HttpAction(IHttpAction httpAction)
+        public HttpAction(RequestActionAttributeBase httpAction)
         {
             HttpMethodType = httpAction.HttpMethodType;
             ActionApi = httpAction.ActionApi;
             ApiVersion = httpAction.ApiVersion;
             ServiceName = StaticDocument.DocumentHandler?.GetServiceName(httpAction.ServiceName) ?? httpAction.ServiceName;
+            HttpMethodDefault = httpAction.HttpMethodDefault;
         }
 
         public HttpAction(string? actionApi, HttpMethodType httpMethodType, ApiVersion version = ApiVersion.v1, string serviceName = "")
@@ -37,5 +39,9 @@ namespace Yangtao.Hosting.FrontendApi.Actions
         public ApiVersion ApiVersion { set; get; } = ApiVersion.v1;
 
         public string? ServiceName { set; get; }
+
+        [JsonIgnore]
+        [System.Text.Json.Serialization.JsonIgnore]
+        public bool HttpMethodDefault { set; get; } = false;
     }
 }

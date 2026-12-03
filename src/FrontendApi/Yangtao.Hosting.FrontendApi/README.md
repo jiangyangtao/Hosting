@@ -206,7 +206,7 @@ public decimal Price { get; set; }
 - controllerType 会获取 method 的行为特性，自动判断 HttpMethodType
 - ApiVersion 默认为 v1
 - ServiceName 不配置则默认为当前使用项目的 DefaultServiceName
-- 同一个 Controller 内 action 名称必须唯一，禁止同名重载；发现同名 action 会在启动时抛出异常
+- 同一个 Controller 内 action / HttpMethod / Route 组合必须唯一，发现相同则启动时抛出异常
 - 一个 Controller 只允许使用一个 RouteAttribute，禁止一个 action 使用多个路由
 - 一个 action 只允许使用一个 HttpMethodAttribute，禁止一个 action 使用多个 HttpMethodAttribute
 - 路由参数只支持基础类型约束：int / long / short / byte / bool / datetime / decimal / double / float / guid

@@ -24,7 +24,8 @@ namespace Yangtao.Hosting.FrontendApi.Actions
             ActionName = actionInfo.Name;
             RequestDataType = requestDataType;
 
-            var httpAction = actionInfo.BuildHttpAction(controllerType);
+            var httpAction = actionInfo.BuildHttpAction(controllerType, out bool httpMethodDefault);
+            HttpMethodDefault = httpMethodDefault;
 
             ActionApi = httpAction.ActionApi;
             ApiVersion = httpAction.ApiVersion;
@@ -84,6 +85,8 @@ namespace Yangtao.Hosting.FrontendApi.Actions
         [System.Text.Json.Serialization.JsonIgnore]
         public string? ActionName { set; get; }
 
+
+
         [JsonIgnore]
         [System.Text.Json.Serialization.JsonIgnore]
         public string? ActionKey
@@ -91,7 +94,7 @@ namespace Yangtao.Hosting.FrontendApi.Actions
             get
             {
                 var actionApi = PathParameterResolver.BuildTypeScriptUrl(ActionApi);
-                return $"{ActionName}=>{actionApi}";
+                return $"{ActionName}=>{actionApi}=>{HttpMethodType}=>{HttpMethodDefault}";
             }
         }
 
@@ -110,10 +113,21 @@ namespace Yangtao.Hosting.FrontendApi.Actions
 
         public IEnumerable<ParamField> RequestParams { set; get; } = ParamField.Empty;
 
-
-        public string BuildTypeScript()
+        private string BuildActionMethodName(bool hasSameActionName)
         {
-            var stringBuilder = new StringBuilder($"{ActionName}: ");
+            if (HttpMethodDefault == false)
+            {
+                if (hasSameActionName) return $"{HttpMethodType}{ActionName}: ";
+                return $"{ActionName}: ";
+            }
+
+            return $"{HttpMethodType}: ";
+        }
+
+        public string BuildTypeScript(bool hasSameActionName)
+        {
+            var actionMethodName = BuildActionMethodName(hasSameActionName);
+            var stringBuilder = new StringBuilder($"{actionMethodName}");
             var pathParameters = PathParameterResolver.GetPathParameterNames(ActionApi);
             if (pathParameters.Count > 0)
             {
@@ -133,7 +147,7 @@ namespace Yangtao.Hosting.FrontendApi.Actions
                 stringBuilder.Append(" satisfies HttpAction,");
                 stringBuilder.AppendLine();
             }
-         
+
             return stringBuilder.ToString();
         }
 

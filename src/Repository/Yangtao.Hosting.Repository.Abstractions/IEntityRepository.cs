@@ -67,6 +67,15 @@ namespace Yangtao.Hosting.Repository.Abstractions
         Task<long> DeleteIfExistAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default);
 
         /// <summary>
+        /// 根据条件删除
+        /// </summary>
+        /// <typeparam name="TEntity"></typeparam>
+        /// <param name="predicate"></param>
+        /// <param name="isCommit"></param>
+        /// <returns></returns>
+        Task<long> DeleteIfExistAsync(Expression<Func<TEntity, bool>> predicate, bool isCommit = true, CancellationToken cancellationToken = default);
+
+        /// <summary>
         /// 根据 Id 删除
         /// </summary>
         /// <param name="id"></param>
@@ -86,10 +95,17 @@ namespace Yangtao.Hosting.Repository.Abstractions
         /// <summary>
         /// 删除一个对象的所有数据
         /// </summary>
-        /// <typeparam name="TEntity"></typeparam>
-        /// <param name="isCommit"></param>
+        /// <param name="cancellationToken"></param>
         /// <returns></returns>
         Task<long> DeleteAllAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// 删除一个对象的所有数据
+        /// </summary>
+        /// <param name="isCommit"></param>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
+        Task<long> DeleteAllAsync(bool isCommit = true, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// 批量删除

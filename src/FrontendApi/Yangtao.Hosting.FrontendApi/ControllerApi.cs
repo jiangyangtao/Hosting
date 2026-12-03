@@ -22,18 +22,13 @@ namespace Yangtao.Hosting.FrontendApi
 
         public bool TryAddAction(RequestAction requestAction)
         {
-            // 同一 Controller 内 action 名称必须唯一。
-            // 同名重载无法在 TS 中生成稳定的属性名，也会让 ActionKey/ActionApi 语义不清晰，
-            // 因此直接阻止启动，要求业务方修改 action 名。
+            // Action / HttpMethod / Route / Default 组成唯一键，相同则直接阻止启动
             var sameNameAction = _actionDictionary.Values.FirstOrDefault(
-                a => string.Equals(a.ActionName, requestAction.ActionName, StringComparison.OrdinalIgnoreCase));
+                a => string.Equals(a.ActionKey, requestAction.ActionKey, StringComparison.OrdinalIgnoreCase));
 
             if (sameNameAction != null)
             {
-                throw new InvalidOperationException(
-                    $"Controller '{ControllerName}' contains multiple actions named '{requestAction.ActionName}'. " +
-                    $"Action names must be unique per controller; rename one of the actions. " +
-                    $"Existing action API: '{sameNameAction.ActionApi}', new action API: '{requestAction.ActionApi}'.");
+                throw new InvalidOperationException($"{ControllerName} contains multiple actions: {requestAction.ActionName} and HttpMethod: {requestAction.HttpMethodType} and Route: {requestAction.ActionApi}. Action the names and HttpMethod and Route must be unique per controller.");
             }
 
             var exist = _actionDictionary.ContainsKey(requestAction.ActionKey);
@@ -52,7 +47,8 @@ namespace Yangtao.Hosting.FrontendApi
             stringBuilder.AppendLine();
             foreach (var requestAction in _actionDictionary.Values)
             {
-                stringBuilder.Append(requestAction.BuildTypeScript());
+                var hasSameActionName = _actionDictionary.Values.Any(a => a.ActionKey != requestAction.ActionKey && a.ActionName == requestAction.ActionName);
+                stringBuilder.Append(requestAction.BuildTypeScript(hasSameActionName));
             }
             stringBuilder.Append("};");
             stringBuilder.AppendLine();

@@ -14,12 +14,12 @@ namespace Yangtao.Hosting.FrontendApi
 {
     internal static class Extensions
     {
-        public static IHttpAction BuildHttpAction(this MethodInfo method, ApiVersion version = ApiVersion.v1, string serviceName = "")
+        public static IHttpAction BuildHttpAction(this MethodInfo method, out bool isDefault, ApiVersion version = ApiVersion.v1, string serviceName = "")
         {
             var controllerType = method.DeclaringType;
             return controllerType == null
                 ? throw new InvalidOperationException($"{method.Name} has no declaring controller type.")
-                : method.BuildHttpAction(controllerType, version, serviceName);
+                : method.BuildHttpAction(controllerType, out isDefault, version, serviceName);
         }
 
         /// <summary>
@@ -27,9 +27,9 @@ namespace Yangtao.Hosting.FrontendApi
         /// <para>当 action 方法声明在基类、但由派生 Controller 继承时，必须传入派生类型，
         /// 才能使用最新派生类的 RouteAttribute。</para>
         /// </summary>
-        public static IHttpAction BuildHttpAction(this MethodInfo method, Type controllerType, ApiVersion version = ApiVersion.v1, string serviceName = "")
+        public static IHttpAction BuildHttpAction(this MethodInfo method, Type controllerType, out bool isDefault, ApiVersion version = ApiVersion.v1, string serviceName = "")
         {
-            (HttpMethodType httpType, bool isDefault) = method.GetHttpType();
+            (HttpMethodType httpType, isDefault) = method.GetHttpType();
 
             // 默认路由特性保留原有语义；非默认路由根据 Controller 的 RouteAttribute
             // 与 HttpMethodAttribute.Template 推导 ActionApi，并解析接口版本。

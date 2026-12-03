@@ -21,7 +21,8 @@ namespace Yangtao.Hosting.FrontendApi.Attributes
             ActionName = actionName;
 
             var actionInfo = controllerType.GetMethod(actionName) ?? throw new ArgumentException($"{actionName} does not exist in the {controllerType.FullName}");
-            var httpAction = actionInfo.BuildHttpAction(controllerType);
+            var httpAction = actionInfo.BuildHttpAction(controllerType, out bool httpMethodDefault);
+            HttpMethodDefault = httpMethodDefault;
 
             ActionApi = httpAction.ActionApi;
             ApiVersion = httpAction.ApiVersion;
@@ -50,6 +51,8 @@ namespace Yangtao.Hosting.FrontendApi.Attributes
         internal Type? ControllerType { set; get; }
 
         internal string? ActionName { set; get; }
+
+        internal bool HttpMethodDefault { set; get; } = false;
 
 
         /// <summary>

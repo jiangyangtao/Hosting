@@ -88,7 +88,7 @@ namespace Yangtao.Hosting.FrontendApi
             }
             builder.AppendLine("};");
             builder.AppendLine();
-            builder.AppendLine($"export default {ServiceName};");
+            builder.AppendLine($"export default {ServiceName}Api;");
 
             return builder.ToString();
         }
